@@ -35,6 +35,10 @@ KNOWN_BUILDS = {
         "build_id": "27252488",
         "key_offset": 0x0B84AF70,
     },
+    "f94b17a3b44c7bb0ec4e9bb0d295f047f81460371417fda0eb3f2f8f6f245c99": {
+        "build_id": "27285336",
+        "key_offset": 0x0B84B7A0,
+    },
 }
 
 
