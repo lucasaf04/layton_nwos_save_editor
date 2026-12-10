@@ -79,7 +79,7 @@ The tool supports the following save file types:
 
 Other numbered variants may also work by replacing `0` with `1`, `2`, or `3`, but these have not been fully verified.
 
-**⚠️ Security Warning:** Do not share your `UserSettings0.sav` file (or `UserSettings1.sav`, `UserSettings2.sav`, or `UserSettings3.sav`). These files contain your `EpicAuthToken`, which is sensitive authentication information. Sharing these files could compromise your account. Keep them private and never upload them publicly.
+**⚠️ Security Warning:** Do not share your `UserSettings0.sav` file (or `UserSettings1.sav`, `UserSettings2.sav`, or `UserSettings3.sav`). These files store your `EpicAuthToken`, which is sensitive authentication information. Sharing these files could compromise your account. Keep them private and never upload them publicly.
 
 ## Disclaimer
 
