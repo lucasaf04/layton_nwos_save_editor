@@ -29,7 +29,7 @@ A small Python tool to decrypt and encrypt save files from *Professor Layton and
 
 This generates an `aes_key.bin` file in the current working directory. Run the command from the project directory so the save editor can find the key.
 
-**Important:** This repository does not include, ship, or distribute any AES keys. You must extract the key from your own copy of the game. Keep `aes_key.bin` private and do not upload it or share it.
+**Important:** This repository does not distribute game files, encryption keys, or proprietary assets. You must provide your own legally obtained copy of the game and extract the AES key yourself. Keep `aes_key.bin` private and do not upload or share it.
 
 ## Usage
 
