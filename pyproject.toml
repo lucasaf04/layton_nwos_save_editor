@@ -1,0 +1,22 @@
+[project]
+name = "layton-nwos-save-editor"
+version = "0.1.0"
+description = "Professor Layton and the New World of Steam Save Editor"
+readme = "README.md"
+authors = [
+    { name = "Lucas Alonso", email = "39613949+lucasaf04@users.noreply.github.com" }
+]
+requires-python = ">=3.10"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "pycryptodome>=4.7.0",
+]
+
+[project.scripts]
+save-editor = "layton_nwos_save_editor.main:main"
+extract-key = "layton_nwos_save_editor.key_extractor:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
