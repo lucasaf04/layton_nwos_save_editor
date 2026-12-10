@@ -127,6 +127,18 @@ uv run daily-editor encode daily20261217.json daily20261217.dat --manifest custo
 
 **Note:** Encoding another DAT file into the same output directory will overwrite the existing `manifest.json` unless a different manifest path is specified.
 
+### How DailyNazo Data Works
+
+DailyNazo puzzle availability involves two separate mechanisms: save file progress and the actual puzzle data provided by the game.
+
+- **Save file (`UserSettings0.sav`):** The `SaveDataDailyQuiz_0` section stores DailyNazo-related progress information: `ServerTimeTicks_0`. Changing the server tick alone does not provide puzzle data that is missing from the game files.
+
+- **Manifest (`manifest.json`):** Identifies the corresponding DAT file and stores its size and MD5 hash. The hash can be used to verify the integrity of the file.
+
+- **DailyNazo data (`dailyYYYYMMDD.dat`):** Contains the actual puzzle data. Decoding it produces a JSON file with entries for individual puzzles. The inspected `daily20261217.dat` contains data for 27 puzzles.
+
+**The save file tracks progress, while the DAT files provide the puzzle content itself.** As a result, modifying the save file cannot unlock puzzles whose data has not been made available to the game.
+
 ---
 
 ## Disclaimer
