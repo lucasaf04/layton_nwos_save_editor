@@ -29,8 +29,8 @@ import argparse
 import gzip
 import struct
 import zlib
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from Crypto.Cipher import AES
 

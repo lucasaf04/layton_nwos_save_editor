@@ -1,15 +1,15 @@
 # Professor Layton and the New World of Steam Save Editor
 
-A small Python tool to decrypt and encrypt save files from *Professor Layton and the New World of Steam*.
+A small Python toolkit to decrypt, encrypt, decode, and encode save files and DailyNazo data from *Professor Layton and the New World of Steam*.
 
-**Note:** This project was created just hours after the game's release. At this stage, it only handles the unpacking and repacking of save files. It does not provide direct save editing functionality.
+**Note:** This project was created just hours after the game's release. At this stage, it handles save file unpacking and repacking, as well as DailyNazo data decoding and encoding. It does not provide direct save editing functionality.
 
 ## Requirements
 
 - Python 3.10+
 - [uv](https://docs.astral.sh/uv/)
-- The game executable: `LaytonGame-Win64-Shipping.exe`
-- [uesave](https://github.com/trumank/uesave) for converting GVAS files to and from JSON.
+- The game executable: `LaytonGame-Win64-Shipping.exe` (required for save file operations)
+- [uesave](https://github.com/trumank/uesave) (required for converting GVAS files to and from JSON)
 
 ## Setup
 
@@ -21,17 +21,23 @@ A small Python tool to decrypt and encrypt save files from *Professor Layton and
    uv sync
    ```
 
-4. Extract the AES key from your local game executable:
+4. Extract the AES key from your local game executable (required only for save file operations):
 
    ```bash
    uv run extract-key "path/to/LaytonGame-Win64-Shipping.exe"
    ```
 
-This generates an `aes_key.bin` file in the current working directory. Run the command from the project directory so the save editor can find the key.
+The extractor identifies the executable by its SHA-256 hash and uses it to determine the corresponding AES key offset. Only known game builds registered in this project are supported.
+
+The extracted key is saved as `aes_key.bin` in the current working directory. Run the command from the project directory so the save editor can find the key.
 
 **Important:** This repository does not distribute game files, encryption keys, or proprietary assets. You must provide your own legally obtained copy of the game and extract the AES key yourself. Keep `aes_key.bin` private and do not upload or share it.
 
-## Usage
+---
+
+## Save File Operations
+
+The `save-editor` command handles the game's encrypted `.sav` files and converts them to and from GVAS format.
 
 ### 1. Decrypt a save file
 
@@ -69,7 +75,7 @@ uv run save-editor encrypt Slot0.gvas Slot0_mod.sav
 
 Rename `Slot0_mod.sav` to `Slot0.sav` before copying it into the game's save folder.
 
-## Supported Save Files
+### Supported Save Files
 
 The tool supports the following save file types:
 
@@ -81,19 +87,61 @@ Other numbered variants may also work by replacing `0` with `1`, `2`, or `3`, bu
 
 **⚠️ Security Warning:** Do not share your `UserSettings0.sav` file (or `UserSettings1.sav`, `UserSettings2.sav`, or `UserSettings3.sav`). These files store your `EpicAuthToken`, which is sensitive authentication information. Sharing these files could compromise your account. Keep them private and never upload them publicly.
 
+---
+
+## DailyNazo DAT Operations
+
+The `daily-editor` command handles the game's DailyNazo `.dat` files.
+
+Unlike save file operations, DailyNazo files do not require extracting the AES key or using `uesave`.
+
+The tool supports decoding existing DAT files into their original contents and encoding files back into the game's DAT format.
+
+### 1. Decode a DAT file
+
+Convert a DailyNazo DAT file into its original contents:
+
+```bash
+uv run daily-editor decode daily20261217.dat daily20261217.json
+```
+
+The output file contains the decoded data and can be inspected or modified with a text editor.
+
+### 2. Encode a file into DAT format
+
+After making any desired changes, rebuild the DAT file:
+
+```bash
+uv run daily-editor encode daily20261217.json daily20261217.dat
+```
+
+The command automatically generates a `manifest.json` file in the same directory as the output DAT file.
+
+### 3. Specify a custom manifest path
+
+You can optionally specify a different output path for the manifest:
+
+```bash
+uv run daily-editor encode daily20261217.json daily20261217.dat --manifest custom_manifest.json
+```
+
+**Note:** Encoding another DAT file into the same output directory will overwrite the existing `manifest.json` unless a different manifest path is specified.
+
+---
+
 ## Disclaimer
 
 This project is an unofficial, community-made tool developed shortly after the game's release for educational purposes, personal experimentation, and save file research.
 
-This is an early experimental tool. Its current purpose is limited to extracting, rebuilding, and converting save files. It does not provide a complete save editor.
+This is an early experimental tool. Its current functionality is limited to extracting, rebuilding, and converting save files, as well as decoding and encoding DailyNazo data. It does not provide a complete save editor.
 
-It is intended solely to help users understand, extract, modify, and rebuild their own game save files. It does not aim to damage, exploit, or interfere with the game, its developers, or other players.
+It is intended solely to help users understand, extract, modify, and rebuild their own game data. It does not aim to damage, exploit, or interfere with the game, its developers, or other players.
 
 *Professor Layton and the New World of Steam* is a single-player game, and this tool does not provide online cheating functionality or affect other players.
 
 This project is not affiliated with, endorsed by, or associated with LEVEL-5 or any of its subsidiaries.
 
-Always keep backups of your original save files before making any changes. Use at your own risk.
+Always keep backups of your original save files and game data before making any changes. Use at your own risk.
 
 ## License
 

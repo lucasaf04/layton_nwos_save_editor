@@ -4,8 +4,11 @@ AES Key Extractor
 
 Extract a 32-byte AES-256 key from the game's executable.
 
-The key is read directly from a fixed file offset and saved as
-a binary file named aes_key.bin.
+The executable is identified by its SHA-256 hash. Each known executable
+is associated with its Steam Build ID and the file offset containing
+the AES key.
+
+The extracted key is saved as a binary file named aes_key.bin.
 
 Usage:
     uv run extract-key LaytonGame-Win64-Shipping.exe
@@ -15,16 +18,88 @@ Output:
 """
 
 import argparse
+import hashlib
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
 
-KEY_OFFSET = 0x0B84AF70
 KEY_SIZE = 0x20
 OUTPUT_FILENAME = "aes_key.bin"
+HASH_CHUNK_SIZE = 1024 * 1024
+
+KNOWN_BUILDS = {
+    "4a857db70384f6c83f8f86b76d59fec9419addd86ab618e46af1261494c62cd6": {
+        "build_id": "27252488",
+        "key_offset": 0x0B84AF70,
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# Executable verification
+# ---------------------------------------------------------------------------
+
+
+def calculate_sha256(file_path: Path) -> str:
+    """
+    Calculate the SHA-256 hash of a file.
+
+    Args:
+        file_path: Path to the file.
+
+    Returns:
+        str: SHA-256 hexadecimal digest.
+    """
+    sha256 = hashlib.sha256()
+
+    with file_path.open("rb") as file:
+        while chunk := file.read(HASH_CHUNK_SIZE):
+            sha256.update(chunk)
+
+    return sha256.hexdigest()
+
+
+def identify_executable(executable_path: Path) -> tuple[str, int]:
+    """
+    Identify a known game executable using its SHA-256 hash.
+
+    Args:
+        executable_path: Path to the game executable.
+
+    Returns:
+        tuple[str, int]: Steam Build ID and AES key offset.
+
+    Raises:
+        FileNotFoundError: If the executable does not exist.
+        ValueError: If the executable is not registered.
+    """
+    if not executable_path.is_file():
+        raise FileNotFoundError(f"Executable not found: {executable_path}")
+
+    print(f"[*] Analyzing executable: {executable_path.name}")
+
+    executable_hash = calculate_sha256(executable_path)
+
+    print(f"[+] SHA-256: {executable_hash}")
+
+    build = KNOWN_BUILDS.get(executable_hash)
+
+    if build is None:
+        raise ValueError(
+            "Unknown executable version. "
+            "Its SHA-256 hash is not registered in the known builds database."
+        )
+
+    build_id = build["build_id"]
+    key_offset = build["key_offset"]
+
+    print(f"[+] Steam Build ID: {build_id}")
+    print("[OK] Recognized executable.")
+
+    return build_id, key_offset
 
 
 # ---------------------------------------------------------------------------
@@ -34,7 +109,7 @@ OUTPUT_FILENAME = "aes_key.bin"
 
 def extract_aes_key(executable_path: Path, output_path: Path) -> None:
     """
-    Extract the AES-256 key from the game executable.
+    Extract the AES-256 key from a recognized game executable.
 
     Args:
         executable_path: Path to the game executable.
@@ -42,23 +117,23 @@ def extract_aes_key(executable_path: Path, output_path: Path) -> None:
 
     Raises:
         FileNotFoundError: If the executable does not exist.
-        ValueError: If the executable is too small to contain the key.
+        ValueError: If the executable is unknown or too small to contain
+            the key.
         OSError: If reading or writing files fails.
     """
-    if not executable_path.is_file():
-        raise FileNotFoundError(f"Executable not found: {executable_path}")
+    build_id, key_offset = identify_executable(executable_path)
 
     file_size = executable_path.stat().st_size
 
-    if file_size < KEY_OFFSET + KEY_SIZE:
+    if file_size < key_offset + KEY_SIZE:
         raise ValueError(
             f"Executable is too small. "
-            f"Expected at least 0x{KEY_OFFSET + KEY_SIZE:X} bytes, "
+            f"Expected at least 0x{key_offset + KEY_SIZE:X} bytes, "
             f"got 0x{file_size:X} bytes."
         )
 
     with executable_path.open("rb") as executable:
-        executable.seek(KEY_OFFSET)
+        executable.seek(key_offset)
         aes_key = executable.read(KEY_SIZE)
 
     if len(aes_key) != KEY_SIZE:
@@ -69,8 +144,7 @@ def extract_aes_key(executable_path: Path, output_path: Path) -> None:
 
     output_path.write_bytes(aes_key)
 
-    print(f"[+] Executable: {executable_path}")
-    print(f"[+] Offset:     0x{KEY_OFFSET:08X}")
+    print(f"[+] Key offset: 0x{key_offset:08X}")
     print(f"[+] Key size:   {len(aes_key)} bytes")
     print(f"[OK] AES key saved: {output_path}")
 
@@ -91,7 +165,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         int: Process exit code.
     """
     parser = argparse.ArgumentParser(
-        description="Extract the AES-256 key from the game executable."
+        description="Extract the AES-256 key from a recognized game executable."
     )
 
     parser.add_argument(

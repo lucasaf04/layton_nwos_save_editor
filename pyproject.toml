@@ -14,8 +14,9 @@ dependencies = [
 ]
 
 [project.scripts]
-save-editor = "layton_nwos_save_editor.main:main"
+save-editor = "layton_nwos_save_editor.save_files:main"
 extract-key = "layton_nwos_save_editor.key_extractor:main"
+daily-editor = "layton_nwos_save_editor.daily_files:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
