@@ -13,3 +13,4 @@ wheels/
 aes_key.bin
 *.sav
 *.gvas
+*.json
